@@ -1,9 +1,26 @@
-# 選擇實驗室 / Choice Lab
+# Choice Lab
 
-[線上試玩 / Live demo](https://guantalin50-svg.github.io/choice-lab/dist/) · 開啟「週末旅行」範例，把預算權重從 45 降至 5，就能看到首選從宜蘭改為花蓮。
+[Open the live demo](https://guantalin50-svg.github.io/choice-lab/dist/) · No sign-in or installation required.
 
-A dependency-free, browser-local decision workbench. Interactive Traditional Chinese UI with editable alternatives and criteria, hard constraints, missing-data handling, weighted scoring, what-if sensitivity and text export.
+**Find out what would change your mind.** Suppose you need to ship a tool in ten days. A static web app can ship faster with less maintenance, but a backend gives you room to grow. The quick-start demo shows exactly when flexibility starts to outweigh the other factors.
 
-Run `npm test` for the scoring tests. To preview locally, run `python3 -m http.server 8080 --directory dist` and open the printed local address. No logins, credentials, analytics or account integrations are required.
+1. Open the demo. **Static web app** should rank first.
+2. In **Flexibility (1–10)**, change **Weight** from 30 to 90. **Small backend** should take the lead.
+3. Look below the ranking for the weight ranges where each option wins. **Full platform** remains out of the ranking because it misses the hard limits.
 
-The independent scoring implementation uses min–max normalization and a weighted sum. The tool is an early prototype and does not claim to use any AI model. Method references: [pyDecision](https://github.com/Valdecy/pyDecision) and [PySensMCDA](https://github.com/jwieckowski/pysensmcda). No external source code or package is bundled.
+Use your own options and criteria or try the trip and workspace demos. The examples are illustrative, not benchmark data. Your inputs stay in your browser.
+
+## Run locally
+
+Requires Node.js 18+ for tests and Python 3 for the optional local preview:
+
+```sh
+npm test
+python3 -m http.server 8080 --directory dist
+```
+
+## How scoring works
+
+Choice Lab filters by hard limits, ranks eligible options using min–max normalization and a weighted sum, and keeps missing data separate. The what-if panel tests one weight at a time in five-point increments, using the same pool of eligible options.
+
+The project was created with Codex. It has no runtime AI dependency, analytics, or third-party packages. [pyDecision](https://github.com/Valdecy/pyDecision) and [PySensMCDA](https://github.com/jwieckowski/pysensmcda) are method references; no third-party source is bundled.
