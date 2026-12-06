@@ -1,0 +1,4 @@
+PASS plain control
+PASS BOM plus leading comment
+PASS BOM plus quoted header
+PASS BOM plus multibyte comment and heading

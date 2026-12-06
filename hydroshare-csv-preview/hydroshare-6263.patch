@@ -1,0 +1,113 @@
+diff --git a/hs_composite_resource/tests/test_composite_resource_auto_aggregate.py b/hs_composite_resource/tests/test_composite_resource_auto_aggregate.py
+index be19dd6..8dee9fe 100644
+--- a/hs_composite_resource/tests/test_composite_resource_auto_aggregate.py
++++ b/hs_composite_resource/tests/test_composite_resource_auto_aggregate.py
+@@ -2,7 +2,7 @@
+ 
+ from django.test import TransactionTestCase
+ from django.contrib.auth.models import Group
+-from django.core.files.uploadedfile import UploadedFile
++from django.core.files.uploadedfile import SimpleUploadedFile, UploadedFile
+ 
+ from hs_core.testing import MockS3TestCaseMixin
+ from hs_core import hydroshare
+@@ -292,6 +292,20 @@ class CompositeResourceTestAutoAggregate(MockS3TestCaseMixin, TransactionTestCas
+ 
+         self._test_csv_file_add(new_folder="csv_folder")
+ 
++    def test_auto_aggregate_csv_with_utf8_bom(self):
++        self.create_composite_resource()
++        csv_text = "# Station data\nstation,level\nA,12\nB,13\n"
++        upload = SimpleUploadedFile("station.csv", csv_text.encode("utf-8-sig"), content_type="text/csv")
++
++        resource_file_add_process(resource=self.composite_resource, files=[upload], user=self.user)
++
++        logical_file = self.composite_resource.files.get().logical_file
++        self.assertIsInstance(logical_file, CSVLogicalFile)
++        schema = logical_file.metadata.get_table_schema_model()
++        self.assertEqual(schema.rows, 2)
++        self.assertEqual([col.titles for col in schema.table.columns], ["station", "level"])
++        self.assertEqual(logical_file.preview_data, csv_text)
++
+     def _test_csv_file_add(self, new_folder=''):
+         self.create_composite_resource()
+         # no timeseries aggregation prior to adding the csv file to a folder
+diff --git a/hs_file_types/models/csv.py b/hs_file_types/models/csv.py
+index 9dfb622..8d16eb4 100644
+--- a/hs_file_types/models/csv.py
++++ b/hs_file_types/models/csv.py
+@@ -438,7 +438,7 @@ class CSVLogicalFile(AbstractLogicalFile):
+         def check_for_non_comment_text(delimiter=','):
+             """Checks if there is any non-comment text line (line that doesn't start with #) in the file"""
+ 
+-            with open(csv_file_path, 'r') as csv_file:
++            with open(csv_file_path, 'r', encoding='utf-8-sig') as csv_file:
+                 reader = csv.reader(csv_file, delimiter=delimiter)
+                 # to handle the edge case when there is only one column in the csv file
+                 _one_column_data = False
+@@ -501,7 +501,7 @@ class CSVLogicalFile(AbstractLogicalFile):
+             err_msg = "Invalid CSV file. No supported delimiter found - comma, semicolon, or tab"
+             raise pd.errors.ParserError(err_msg)
+ 
+-        with open(csv_file_path, 'r') as file:
++        with open(csv_file_path, 'r', encoding='utf-8-sig') as file:
+             # using csv.reader to efficiently count the rows instead of using pandas
+             row_count = sum(1 for _row in csv.reader(file, delimiter=matching_delimiter) if is_data_row(_row))
+             return row_count, matching_delimiter, skip_rows
+@@ -557,6 +557,7 @@ class CSVLogicalFile(AbstractLogicalFile):
+             skiprows=skip_rows,
+             nrows=_CHUNK_SIZE,
+             sep=delimiter,
++            encoding='utf-8-sig',
+             engine='python'
+         )
+ 
+@@ -613,24 +614,16 @@ class CSVLogicalFile(AbstractLogicalFile):
+                     return False
+             return True
+ 
+-        with open(csv_file_path, 'r') as csvfile:
+-            _MAX_LINES_TO_READ = 10
+-            line = csvfile.readline()
+-            line_count = 0
+-            seek_position = 0
+-            while line and line_count < _MAX_LINES_TO_READ:
+-                if line.startswith("#") or not ''.join(line).strip():
+-                    line = csvfile.readline()
+-                    continue
+-                if not line.startswith("#") and ''.join(line).strip():
+-                    seek_position = csvfile.tell() - len(line) - 1  # adjust for the newline character
+-                    break
+-                line_count += 1
++        with open(csv_file_path, 'r', encoding='utf-8-sig') as csvfile:
++            # A text stream position is an opaque cookie, not a character count.
++            # Save it before reading so BOMs and multibyte text do not skew the rewind.
++            while True:
++                seek_position = csvfile.tell()
+                 line = csvfile.readline()
++                if not line or (not line.startswith("#") and line.strip()):
++                    break
+ 
+             if line:
+-                if seek_position < 0:
+-                    seek_position = 0
+                 csvfile.seek(seek_position)
+ 
+                 # feed the first 5 non-empty lines into the csv Sniffer
+@@ -670,6 +663,7 @@ class CSVLogicalFile(AbstractLogicalFile):
+             nrows=_CHUNK_SIZE,
+             sep=delimiter,
+             dtype='string',
++            encoding='utf-8-sig',
+             engine='python',
+             on_bad_lines='skip'
+         )
+@@ -703,7 +697,7 @@ class CSVLogicalFile(AbstractLogicalFile):
+         :param csv_file_path: path of the CSV file
+         """
+ 
+-        with open(csv_file_path, 'r') as csvfile:
++        with open(csv_file_path, 'r', encoding='utf-8-sig') as csvfile:
+             _MAX_LINES_TO_READ = 100
+             _MAX_DATA_ROWS_TO_READ = 10
+ 

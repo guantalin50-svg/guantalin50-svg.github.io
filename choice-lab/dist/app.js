@@ -1,4 +1,4 @@
-import {score,leaders,sensitivity} from './engine.js';
+import {score,leaders,sensitivityDetails} from './engine.js';
 const $=s=>document.querySelector(s), schema=1, key='choice-lab-en-v1';
 const example=(title,criteria,options)=>({title,criteria:criteria.map(([name,dir,weight,limit],i)=>({name,dir,weight,limit,id:'c'+i})),options:options.map(([name,...values],i)=>({name,id:'o'+i,values:Object.fromEntries(values.map((v,j)=>['c'+j,v]))}))});
 const examples={
@@ -57,7 +57,11 @@ function update(){
  r.pending.forEach(a=>root.append(set('p',{class:'unranked'},'Missing data | '+a.name+': '+a.reasons.join(', '))));
  const sim=$('#simulation');sim.replaceChildren();
  if(r.ranked.length<2)sim.append(set('p',{class:'hint'},'At least two eligible options are needed to compare outcomes.'));
- else sensitivity(normalized,selected).forEach(run=>sim.append(set('div',{class:'segment'},(run.from===run.to?run.from:run.from+'–'+run.to)+' weight: '+(run.names.join(', ')||'Not scored'))));
+ else {
+  const {runs,missing}=sensitivityDetails(normalized,selected,r);
+  if(missing.length)sim.append(set('p',{class:'hint'},'Add a value for the selected criterion to compare the same options. Missing for: '+missing.join(', ')+'.'));
+  else runs.forEach(run=>sim.append(set('div',{class:'segment'},(run.from===run.to?run.from:run.from+'–'+run.to)+' weight: '+(run.names.join(', ')||'Not scored'))));
+ }
  save();
 }
 $('#title').addEventListener('input',e=>{data.title=e.target.value;save()});

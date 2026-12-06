@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Affiliate Report Auditor</title><link rel="stylesheet" href="./style.css"><script src="./app.js" type="module"></script>
+</head>
+<body><main>
+<header><span class="tag">LOCAL-FIRST · TAIWAN</span><h1>Affiliate Report Auditor</h1>
+<p>Find which tracking tags generated commission, without confusing pending or cancelled amounts with valid ones.</p>
+<p class="small">No sign-in, uploads or storage. The CSV stays in this tab. Start with a synthetic example or use a UTF‑8, comma-separated file.</p>
+<div class="actions"><button type="button" id="demo">Try demo data</button><label>Choose local CSV <input id="upload" type="file" accept=".csv,text/csv"></label></div>
+<p id="notice" role="status"></p></header>
+<section class="panel" id="mapping" hidden><h2>1. Map the export</h2>
+<p>Match the exact columns and status labels in your file. Commas separate labels; blanks and any labels you don't map count as unmapped.</p>
+<form id="config"><div class="grid">
+<label>Tracking tag column<select id="group" required></select></label>
+<label>Status column<select id="status" required></select></label>
+<label>Commission column<select id="amount" required></select></label>
+<label>Valid labels<input id="valid" placeholder="e.g. 有效"></label>
+<label>Pending labels<input id="pending" placeholder="e.g. 處理中"></label>
+<label>Cancelled labels<input id="cancelled" placeholder="e.g. 取消"></label>
+</div><button>Audit report</button></form></section>
+<section class="panel" id="results" hidden><h2>2. Read the breakdown</h2>
+<p class="small">Amounts use the unit in your file. The table shows reported commissions, not confirmed payouts. Counts are CSV records, not unique orders.</p>
+<p id="checks" role="status"></p><div class="scroll" role="region" aria-label="Commission table" tabindex="0"><table><thead><tr>
+<th scope="col">Sub ID</th><th scope="col">Valid</th><th scope="col">Pending</th><th scope="col">Cancelled</th><th scope="col">Unmapped</th>
+</tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer>Independent tool, not an official Shopee product. Sample data is fictional.</footer>
+</main></body></html>

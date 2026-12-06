@@ -1,0 +1,4 @@
+PASS plain control
+FAIL BOM plus leading comment: Error parsing CSV file: Invalid CSV file. Contains non-comment text - possibly space delimiter used instead of comma, semicolon, or tab
+FAIL BOM plus quoted header: substring not found
+FAIL BOM plus multibyte comment and heading: Error parsing CSV file: Invalid CSV file. Contains non-comment text - possibly space delimiter used instead of comma, semicolon, or tab

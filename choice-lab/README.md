@@ -21,6 +21,6 @@ python3 -m http.server 8080 --directory dist
 
 ## How scoring works
 
-Choice Lab filters by hard limits, ranks eligible options using min–max normalization and a weighted sum, and keeps missing data separate. The what-if panel tests one weight at a time in five-point increments, using the same pool of eligible options.
+Choice Lab filters by hard limits, ranks eligible options using min–max normalization and a weighted sum, and keeps missing data separate. The what-if panel tests one weight at a time in five-point increments, using the same pool of eligible options. If a currently eligible option lacks a value for the criterion being tested, the tool identifies the missing entry instead of silently dropping that option. See the [maintenance case study](MAINTENANCE.md) for the regression and how to reproduce it.
 
 The project was created with Codex. It has no runtime AI dependency, analytics, or third-party packages. [pyDecision](https://github.com/Valdecy/pyDecision) and [PySensMCDA](https://github.com/jwieckowski/pysensmcda) are method references; no third-party source is bundled.
