@@ -6,7 +6,7 @@ export function score(data, override={}) {
    data.criteria.forEach(c=>{
      const v=a.values[c.id];
      if(!finite(v)){ if(c.limit!==''||Number(override[c.id]??c.weight)>0)missing.push(c.name); return; }
-     if(finite(c.limit)&&(c.dir==='min'?+v>+c.limit:+v<+c.limit))fails.push(c.name+' '+v+' '+(c.dir==='min'?'超過上限':'低於下限')+' '+c.limit);
+     if(finite(c.limit)&&(c.dir==='min'?+v>+c.limit:+v<+c.limit))fails.push(c.name+' '+v+' '+(c.dir==='min'?'exceeds the maximum of':'falls below the minimum of')+' '+c.limit);
    });
    if(fails.length) rejected.push({...a,reasons:fails});
    else if(missing.length)pending.push({...a,reasons:missing});
