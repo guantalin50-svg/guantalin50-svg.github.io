@@ -1,4 +1,4 @@
-import {score,leaders,sensitivityDetails} from './engine.js';
+import {score,leaders,sensitivityDetails} from './engine.js?v=maintenance-1';
 const $=s=>document.querySelector(s), schema=1, key='choice-lab-en-v1';
 const example=(title,criteria,options)=>({title,criteria:criteria.map(([name,dir,weight,limit],i)=>({name,dir,weight,limit,id:'c'+i})),options:options.map(([name,...values],i)=>({name,id:'o'+i,values:Object.fromEntries(values.map((v,j)=>['c'+j,v]))}))});
 const examples={
