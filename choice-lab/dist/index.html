@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="設定硬門檻，調整偏好，清楚看見選項如何換位。"><title>選擇實驗室｜Choice Lab</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="wrap mast"><span class="brand"><i>CL</i> 選擇實驗室</span><span class="kicker">CHOICE LAB / 01</span></div></header>
+<main class="wrap"><section class="hero"><div class="eyebrow">把取捨攤開來看</div><h1>哪個最好？<br><em>先看你在乎什麼。</em></h1><p>用硬門檻淘汰不合適的選項，再調整權重，比較不同優先順序如何改變結果。</p><div class="samples" aria-label="載入示範"><button data-example="travel">週末小旅行</button><button data-example="build">選專案技術</button><button data-example="workspace">挑工作空間</button></div></section>
+<div class="layout"><section class="panel" aria-labelledby="inputs"><div class="cap">比較設定</div><h2 id="inputs">定義你的選擇</h2><label class="field">決策名稱<input id="title" maxlength="80"></label>
+<h3>比較標準</h3><p class="hint">0 代表不計分；門檻留白代表不限。</p><div id="criteria"></div><button id="add-c" class="subtle">＋ 新增標準</button>
+<h3>候選選項</h3><p class="hint">不知道就留白。缺少必要資料的選項不會被硬排進去。</p><div id="options"></div><button id="add-o" class="subtle">＋ 新增選項</button></section>
+<section class="panel output" aria-labelledby="out"><div class="cap">即時結果</div><h2 id="out">看懂排名</h2><div id="results" aria-live="polite"></div>
+<section class="whatif"><h3>什麼情況下會翻盤？</h3><label class="field">想測試的標準<select id="sensitivity"></select></label><div id="simulation"></div><p class="hint">每 5 點測試一次權重；其他權重和合格選項固定。</p></section><button id="save" class="primary">下載決策摘要</button></section></div>
+<details class="method"><summary>方法與限制</summary><p>先按門檻排除，再把合格選項各項數值換算為 0–1，依權重加總成 0–100。全員相同的項目不影響名次；資料不全不猜值。分數只在這批選項內比較，並不是客觀評價。</p><p>純前端示範。資料留在此瀏覽器，沒登入、沒串接平台，也不會上傳你的輸入。方法參考 <a href="https://github.com/Valdecy/pyDecision" target="_blank" rel="noopener">pyDecision</a> 的加權評分與 <a href="https://github.com/jwieckowski/pysensmcda" target="_blank" rel="noopener">PySensMCDA</a> 的敏感度分析；程式獨立實作。</p></details></main>
+<footer class="wrap">CHOICE LAB <span>原型 · 資料皆為示範</span></footer><script type="module" src="app.js"></script></body></html>
